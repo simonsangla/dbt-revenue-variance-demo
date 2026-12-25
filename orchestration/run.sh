@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Run the demo DAG once with a throwaway Airflow home. Exit 0 = DAG succeeded, 1 = a task failed.
+set -euo pipefail
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+export AIRFLOW_HOME="$(mktemp -d)"
+export AIRFLOW__CORE__DAGS_FOLDER="$repo/orchestration/dags"
+export AIRFLOW__CORE__LOAD_EXAMPLES=False
+airflow() {
+  uvx --python 3.12 \
+    --constraints https://raw.githubusercontent.com/apache/airflow/constraints-3.4.1/constraints-3.12.txt \
+    --from apache-airflow==3.4.1 airflow "$@"
+}
+airflow db migrate >/dev/null
+airflow dags test revenue_variance
