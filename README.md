@@ -24,6 +24,28 @@ cd dbt-revenue-variance-demo && DBT_PROFILES_DIR=. uvx --with dbt-duckdb --from 
 29 nodes: 3 seeds, 6 models (incl. the `metricflow_time_spine`), 20 tests, plus 1 semantic model and 1 metric (`revenue`). `dbt docs generate --static && python3 scripts/sanitize_docs.py` produces `site/index.html`
 (neutral build path, share tags, favicon, link-back), the docs site deployed on Vercel.
 
+## Orchestration with Airflow (demo, not production)
+
+One DAG, [`orchestration/dags/revenue_variance.py`](orchestration/dags/revenue_variance.py), runs the project on DuckDB with the fictional seeds. It has no schedule and needs no credentials.
+
+```mermaid
+flowchart LR
+  deps[dbt deps] --> seed[dbt seed] --> run[dbt run] --> test[dbt test]
+  test -->|all pass or warn| ok([DAG run succeeds])
+  test -->|any error| ko([DAG run fails])
+```
+
+```
+bash orchestration/run.sh   # needs uv and network; exit code 0 = success, non-zero = setup or task failure
+```
+
+Plain `BashOperator` rather than Astronomer Cosmos: four dbt commands need no extra dependency. Cosmos is worth adding when each model should be its own Airflow task.
+
+Two runs are kept (CI does not run Airflow):
+
+- [`green.txt`](orchestration/evidence/green.txt): the DAG succeeds. 21 data tests, 20 pass and 1 warns on purpose (BF03, see Board Figure Lock).
+- [`red.txt`](orchestration/evidence/red.txt): with refunds counted as revenue on a throwaway copy, `dbt_test` fails on `assert_variance_bridge_reconciles` and `assert_bridge_covers_all_revenue`, so the DAG run fails.
+
 ## Snowflake
 
 The SQL is plain and was only run on DuckDB. `profiles.snowflake.example.yml` is a template that reads credentials
