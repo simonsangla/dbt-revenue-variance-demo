@@ -36,7 +36,7 @@ flowchart LR
 ```
 
 ```
-bash orchestration/run.sh   # needs uv and network; exit code 0 = success, 1 = a task failed
+bash orchestration/run.sh   # needs uv and network; exit code 0 = success, non-zero = setup or task failure
 ```
 
 Plain `BashOperator` rather than Astronomer Cosmos: four dbt commands need no extra dependency. Cosmos is worth adding when each model should be its own Airflow task.
