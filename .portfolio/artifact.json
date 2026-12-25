@@ -14,8 +14,8 @@
     { "label": "Source", "url": "https://github.com/simonsangla/dbt-revenue-variance-demo" }
   ],
   "metrics": [
-    { "label": "dbt build", "value": "25/25 pass" },
-    { "label": "Data tests", "value": "17" },
+    { "label": "dbt build", "value": "30 pass, 1 intended warning" },
+    { "label": "Data tests", "value": "21" },
     { "label": "Data", "value": "100% fictional" }
   ]
 }
