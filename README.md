@@ -4,7 +4,7 @@ Budget vs actual revenue, decomposed into **volume** and **price** effects, buil
 All data is fictional (generated seeds, seed 42). No client data, no client identity.
 
 ```
-seeds (orders, budget, products)
+seeds (orders, budget, products, board_figures)
   -> staging: stg_orders, stg_budget, stg_products   (views)
   -> marts:   fct_monthly_revenue, fct_revenue_variance (tables)
 ```
@@ -21,7 +21,7 @@ seeds (orders, budget, products)
 cd dbt-revenue-variance-demo && DBT_PROFILES_DIR=. uvx --with dbt-duckdb --from dbt-core dbt build
 ```
 
-29 nodes: 3 seeds, 6 models (incl. the `metricflow_time_spine`), 20 tests, plus 1 semantic model and 1 metric (`revenue`). `dbt docs generate --static && python3 scripts/sanitize_docs.py` produces `site/index.html`
+31 nodes: 4 seeds, 6 models (incl. the `metricflow_time_spine`), 21 data tests, plus 1 semantic model and 1 metric (`revenue`). `dbt docs generate --static && python3 scripts/sanitize_docs.py` produces `site/index.html`
 (neutral build path, share tags, favicon, link-back), the docs site deployed on Vercel.
 
 ## Orchestration with Airflow (demo, not production)
@@ -66,7 +66,7 @@ at parse time, so other tools can read the same definition. Before it, that file
 
 60-second silent walkthrough with captions (fictional data):
 lineage graph -> `fct_revenue_variance` -> Pro Plan, January 2026
-(total -29.80 = volume +596.00 + price -625.80) -> the reconciliation tests -> `dbt build` PASS=26.
+(total -29.80 = volume +596.00 + price -625.80) -> the reconciliation tests -> the `dbt build` result as recorded then.
 
 - [`demo/dbt-revenue-variance-16x9.mp4`](demo/dbt-revenue-variance-16x9.mp4) (1920x1080)
 - [`demo/dbt-revenue-variance-1x1.mp4`](demo/dbt-revenue-variance-1x1.mp4) (1080x1080, social cut)
